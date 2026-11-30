@@ -79,8 +79,14 @@
 
 (defn public-routes [config]
   (-> (compojure.core/routes
-        (GET "/health" []
-          (health-handler config))
+       ;; return 404 not found on well-known but unimplemented public
+       ;; routes otherwise handling will fall back to private-routes,
+       ;; which will return an 403 Forbidden response.
+       (GET "/favicon.ico" []
+         {:body "Not found"
+          :status http-status/not-found})
+       (GET "/health" []
+         (health-handler config))
         (GET "/status/:uuid" [uuid]
           (job-status-handler uuid config))
         (GET "/view/report/:uuid" [uuid]
