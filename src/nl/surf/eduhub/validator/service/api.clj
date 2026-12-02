@@ -18,7 +18,7 @@
 
 (ns nl.surf.eduhub.validator.service.api
   (:require [clojure.string :as string]
-            [compojure.core :refer [GET POST]]
+            [compojure.core :refer [GET POST routes wrap-routes]]
             [compojure.route :as route]
             [clojure.tools.logging :as log]
             [nl.jomco.http-status-codes :as http-status]
@@ -78,9 +78,9 @@
         :else resp))))
 
 (defn public-routes [config]
-  (-> (compojure.core/routes
-        (GET "/health" []
-          (health-handler config))
+  (-> (routes
+       (GET "/health" []
+         (health-handler config))
         (GET "/status/:uuid" [uuid]
           (job-status-handler uuid config))
         (GET "/view/report/:uuid" [uuid]
@@ -99,12 +99,34 @@
 (defn private-routes [{:keys [introspection-endpoint-url introspection-basic-auth
                               allowed-client-ids] :as config}]
   (let [allowed-client-id-set (set (string/split allowed-client-ids #","))]
-    (-> (compojure.core/routes
+    (-> (routes
          (GET "/configstatus/:endpoint-id" [endpoint-id path oeapi-version]
            (checker/check-endpoint endpoint-id path (or oeapi-version "5") config))
          (POST "/jobs/paths/:endpoint-id" [endpoint-id profile]
-            (jobs-client/enqueue-validation endpoint-id profile config)))
-        (auth/wrap-authentication introspection-endpoint-url introspection-basic-auth allowed-client-id-set)
+           (jobs-client/enqueue-validation endpoint-id profile config)))
+        ;; Use wrap-routes to ensure we only force authentication when
+        ;; matching defined routes (using GET, POST...).
+        ;;
+        ;; This means that unauthenticated non-matching requests will
+        ;; result in a "404 Not Found" response instead of a "403
+        ;; Forbidden" response.
+        ;;
+        ;; ** Be careful **
+        ;;
+        ;; wrap-routes works by inserting a :route-middleware key in
+        ;; the request, containing the middleware specified.
+        ;; This :route-middleware is automatically processed by the
+        ;; compojure routing macros (GET, POST, ANY etc) when the
+        ;; route matches.
+        ;;
+        ;; If any custom route function is used within a wrap-routes,
+        ;; it MUST apply the middleware specified with that key, or
+        ;; the *authentication middleware will not be applied*.  See
+        ;;
+        ;; `compojure.core/wrap-routes`,
+        ;; `compojure.core/wrap-route-middleware` and
+        ;; `compojure-core/make-route`.
+        (wrap-routes auth/wrap-authentication introspection-endpoint-url introspection-basic-auth allowed-client-id-set)
         (wrap-json-response)
         (wrap-defaults api-defaults))))
 
