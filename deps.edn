@@ -3,10 +3,10 @@
          org.clojure/core.memoize {:mvn/version "1.2.281"}
 
          org.clojure/tools.logging                   {:mvn/version "1.3.2"}
-         ch.qos.logback/logback-classic              {:mvn/version "1.6.8"}
+         ch.qos.logback/logback-classic              {:mvn/version "1.6.10"}
          ch.qos.logback.contrib/logback-json-classic {:mvn/version "0.1.5"}
          ch.qos.logback.contrib/logback-jackson      {:mvn/version "0.1.5"}
-         com.fasterxml.jackson.core/jackson-databind {:mvn/version "2.23.0"}
+         com.fasterxml.jackson.core/jackson-databind {:mvn/version "2.23.1"}
          cheshire/cheshire                           {:mvn/version "6.2.1"}
 
          com.nilenso/goose        {:mvn/version "0.6.1"
@@ -16,7 +16,7 @@
          ;; Fixes CVE-2025-67721
          io.airlift/aircompressor {:mvn/version "2.0.3"}
 
-         org.babashka/http-client {:mvn/version "0.4.26"}
+         org.babashka/http-client {:mvn/version "0.4.27"}
          org.babashka/json        {:mvn/version "0.1.7"}
 
          ring/ring-codec         {:mvn/version "1.3.0"}
@@ -25,7 +25,7 @@
          ring/ring-jetty-adapter {:mvn/version "1.15.6"}
 
          ring/ring-json                 {:mvn/version "0.5.1"}
-         compojure/compojure            {:mvn/version "1.7.2"}
+         compojure/compojure            {:mvn/version "1.8.0"}
          hiccup/hiccup                  {:mvn/version "2.0.0"}
          nl.jomco/clj-http-status-codes {:mvn/version "0.2"}
          nl.jomco/envopts               {:mvn/version "0.0.7"}
